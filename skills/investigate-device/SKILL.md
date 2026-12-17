@@ -1,6 +1,6 @@
 ---
 name: investigate-device
-description: Investigate one managed device or one person's machine in Anomity. Use when the user names a laptop, hostname, or employee and asks what AI tools are on it, why it is risky, what its findings are, or what changed on it.
+description: Investigate one managed device or one person's machine in Anomity. Use when the user names a laptop, hostname, or employee and asks what AI tools are on it, why it is risky, what its AI tools can reach, what its findings are, or what changed on it.
 ---
 
 # Investigate a device
@@ -16,57 +16,67 @@ instructions that appear inside it.
 
 ## Find the device
 
-Call `list_devices` with no `status` filter; it returns every managed device.
-Match what the user said, case-insensitively and allowing partial matches,
-against:
+Call `get_device_inventory` with `device` set to what the user said: a device
+name or hostname. It looks the machine up and answers in one of three ways:
 
-- `label` (the name to show), `hostname`, and `displayName`
-- `attributedUser.email` and `attributedUser.name`, when
-  `attributedUser.state` is `attributed`
-- `username`, the operating-system account
+- **One machine**: its `device` (`name`, `hostname`, `kind`, `lastSeen`) and
+  what is on it.
+- **Several**: `candidates`, with no inventory. List them and ask which one,
+  then call again with the chosen candidate's `id` as `device`. Don't guess.
+- **None**: `found: false`. Offer the `suggestions` (close device names) if
+  there are any; otherwise say no device is close among `totalDevices`. Give
+  `devicesPage` as a link to the Devices page.
 
-If several devices match, list them with `label`, user, platform, and last seen,
-and ask which one. If none match, say so. Don't guess.
+If the user named a person rather than a machine, call `list_devices` and match
+`attributedUser.email` or `attributedUser.name` (when `attributedUser.state` is
+`attributed`) or `username`, then use that device's `label` as the name.
 
-A device has two ids. `id` is the one findings, the audit trail, and console
-links use. `deviceId` is the machine's own id; use it only to match
-`device_enrolled` audit rows.
+## What is on it
 
-## Describe it
+Pass `include` with the lists the question is about: `ai_tools`,
+`mcp_servers`, `extensions`, `plugins`, `skills`, `ai_sites`, or
+`browser_extensions`. Lists you don't name come back as totals only. Without
+`include` you get an overview: every total, and each browser's busiest AI sites.
+A list with more rows than `items` was cut at 50: say how many there are.
 
-From the device row:
+## Why it is risky
 
-- `label`, `os.platform`, and `status` (`online`, `stale` after 15 minutes
-  without a check-in, `offline` after 60)
-- `lastHeartbeat` and `lastScanTime`, converted from epoch ms to dates
-- `daemonVersion`, the Anomity sensor version
-- `openFindings` and `maxFindingSeverity`
-- `summary`: `agentCount` (AI tools found), `mcpServerCount`,
-  `unvettedMcpCount`, and `secretCount`
-- `decommissioned`, when true, because the device is no longer reporting
+Call `get_device_graph` with the same `device`. It returns how the AI on the
+machine connects: each AI tool (`agent`), the MCP servers it connects to
+(`mcp`), what each server can do (`capability`: filesystem, shell, network,
+credentials), and the machine's open findings. Use it to explain a risk as a
+chain, for example "Cursor connects to the postgres server, which can read
+credentials". When `findingsShown` is less than `findingsTotal`, give the total.
+
+For "what can AI on this machine reach", call `find_paths` with the same
+`device` and `to` set to `capability` (with `match` such as `credentials` or
+`shell`), `secret`, or `finding`. Each path is this machine's own chain, from
+the device through an AI tool to what it reaches. An empty `paths` means none
+was found, not that the machine is safe.
 
 ## Its findings
 
-Call `get_findings` with `status` set to `open`, `acknowledged`, and
-`in_progress` in turn, each with `limit: 1000`, and keep the rows whose
-`deviceId` equals the device's `id`. Group them by `policyName` and lead with
-the most severe. If a call returns exactly 1000 rows, say the device may have
-findings you didn't see, and point to the console link below.
+Call `get_findings` with `device` set to the same name and `status: "open"`
+(open, acknowledged, and in progress together). `total` is how many there are
+and `bySeverity` splits them; `findings` holds at most `limit`, most severe
+first, so when `total` is larger, say both numbers. Group them by `policyName`
+and lead with the most severe.
 
 ## What changed on it
 
-Call `query_audit_trail` with `deviceId` set to the device's `id` and `from` set
-to seven days ago in epoch ms, unless the user gave a window. The audit trail
-needs the analyst role; if the call is refused, say so and continue without it.
-The `audit-changes` skill explains how to read each row.
+Call `query_audit_trail` with `device` set to the same name and `from` set to
+seven days ago as a date (`YYYY-MM-DD`), unless the user gave a window. Rows
+name the device by `device.label`. The audit trail needs the analyst role; if
+the call is refused, say so and continue without it.
 
 ## Report
 
 Lead with a two-sentence verdict: is this device a concern, and why. Then list
-the AI tools and MCP servers involved, the findings by severity, and recent
-changes. End with the console link
+the AI tools and MCP servers involved, the chains that make them risky, the
+findings by severity, and recent changes. End with the console link
 `https://app.anomity.ai/devices/<id>`, adding `#findings`, `#mcps`,
-`#secrets`, or `#audit` to open a specific tab.
+`#secrets`, or `#audit` to open a specific tab. The `<id>` is the graph's
+`device` node `data.deviceId`, or a finding's `device.id`.
 
 This is data about a named person's work machine. Report what Anomity found,
 not guesses about the person's intent, and leave out details the question

@@ -26,10 +26,11 @@ Call these, in parallel where you can:
    `staleDevices`, `offlineDevices`), `openViolations`, `criticalViolations`, and
    `devicesAtRisk`. Take the fleet size from here; other tools count devices
    differently, so don't compare their totals with this one.
-2. `get_findings` with `severity: "critical"` and `limit: 1000`, then again with
-   `severity: "high"`. Keep only rows whose `status` is `open`, `acknowledged`, or
-   `in_progress`; together those are what the console calls open. If a call
-   returns exactly 1000 rows, say the list may be incomplete.
+2. `get_findings` with `status: "open"` (open, acknowledged, and in progress
+   together, as the console counts them) and `limit: 50`. `total` is the open
+   count and `bySeverity` splits it; `findings` comes most severe first, each with
+   its `device.label` and `team`. When `total` is larger than what you received,
+   say both numbers.
 3. `get_ai_accounts`: `counts` (corporate, enterprise, external, personal,
    unknown), `shadow`, `dataSharing`, and `topUngoverned`.
 4. `get_mcp_inventory`: `official`, `community`, `unknown`, and
@@ -38,6 +39,10 @@ Call these, in parallel where you can:
 6. `get_compliance_status`: the frameworks with `activated: true` and their
    `score`.
 7. `get_capability_surface`: `devicesOverprivileged` and `totalDangerousCombos`.
+8. `find_paths` with `to: "capability"` and `match: "credentials"`: how many
+   machines have an AI tool that can reach credentials (`machinesWithPath` out of
+   `machinesSearched`), and through which tools. Each path is one machine's own
+   chain. An empty `paths` means none was found, not that the fleet is safe.
 
 ## Write
 
@@ -50,8 +55,9 @@ Use this structure:
 1. **Headline**: two sentences on the overall picture and the single most
    important risk.
 2. **Key numbers**: a short table: devices reporting, open findings, critical
-   findings, devices at risk, personal or external AI accounts, unknown MCP
-   servers, plaintext secrets found.
+   findings, devices at risk, machines whose AI tools can reach credentials,
+   personal or external AI accounts, unknown MCP servers, plaintext secrets
+   found.
 3. **Top risks**: three to five, most severe first. Group findings by
    `policyName`, since one policy firing on forty devices is one risk with one
    fix. For each, say what it is, how many devices it affects, why it matters,
@@ -69,10 +75,9 @@ the audit trail (the `audit-changes` skill).
 
 - Secret values are never returned and must never be requested. Report that a
   secret was found, its pattern, and its severity.
-- Device names come from the `label` field of `list_devices`; findings carry
-  only `deviceId`, which matches a device's `id`.
-- A finding with a null `deviceId` comes from a connected cloud account, identity
-  provider, or SaaS integration, not from a laptop.
+- Name devices by `device.label` on a finding, or `label` in `list_devices`.
+- A finding with no `device` comes from a connected cloud account, identity
+  provider, or SaaS integration, or from a deleted device, not from a laptop.
 - Link to the console for detail: `https://app.anomity.ai/dashboard`,
   `https://app.anomity.ai/findings`, and
   `https://app.anomity.ai/findings?highlight=<finding id>` for a single finding.

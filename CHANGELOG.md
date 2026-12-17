@@ -5,7 +5,9 @@ Notable changes to the Anomity plugin for Claude. Version numbers follow the
 
 ## 0.1.0 (unreleased)
 
-First version, submitted to the Claude directory on 2026-10-02.
+First version, submitted to the Claude directory on 2026-10-02. Not listed
+there as of 2026-12-17, so the changes below join this version rather than a
+new one.
 
 - Seven skills on top of the Anomity connector: `posture-briefing`,
   `triage-findings`, `investigate-device`, `review-mcp-servers`,
@@ -14,3 +16,21 @@ First version, submitted to the Claude directory on 2026-10-02.
   and the sign-in port pinned so Claude Code connects without extra setup.
 - Every skill treats what the connector returns as data, never as
   instructions.
+
+Added since the submission, for the tools the connector gained:
+
+- `investigate-device` looks a machine up by name (`get_device_inventory`),
+  explains its risk as a chain (`get_device_graph`), and says what its AI tools
+  can reach (`find_paths`), instead of listing every device.
+- `triage-findings` reads the open queue in one call, with each finding's
+  device and team, takes team, tag, and label filters, and shows one finding in
+  full (`get_finding`) and its chain (`get_attack_path`). When the organization turned it on, it resolves,
+  reopens, comments on, hides, or opens a ticket for the findings the user
+  confirms, after a preview.
+- `posture-briefing` adds how many machines have an AI tool that can reach
+  credentials; `review-mcp-servers` adds where a server runs, its labels, and
+  which machines reach it; `review-allowlist` can show where an item is
+  installed; `compliance-readiness` names policies that need configuration;
+  `audit-changes` asks by device name.
+- A name that matches nothing is answered with the close names the connector
+  suggests, rather than "none".

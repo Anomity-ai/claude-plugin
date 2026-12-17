@@ -39,9 +39,15 @@ Call `get_compliance_status`. It returns every framework Anomity maps, each with
 2. Its weakest categories, lowest `passing` out of `total` first.
 3. What would move the score. The connector doesn't return the mapping from a
    requirement to the findings behind it, so don't invent one. You may call
-   `get_findings` (statuses `open`, `acknowledged`, and `in_progress`, severity
-   `critical` and `high`) to name the most serious open issues, presented as
-   issues to fix rather than as the cause of a specific requirement failing.
+   `get_findings` (`status: "open"`, which covers open, acknowledged, and in
+   progress, with `severity` set to `critical`, then `high`, each with
+   `limit: 50`) to name the most serious open issues, presented as issues to
+   fix rather than as the cause of a specific requirement failing. When `total`
+   is larger than what you received, say both numbers.
+   Call `get_policies` too: a policy with `needsConfiguration` set can't run
+   until it is configured ("Not evaluated" in the console), and an enabled
+   policy with many `openFindings` points at the work. Name those policies and
+   what each needs, rather than guessing which requirement they affect.
 4. The console page for the framework, which shows each requirement and its
    evidence: `https://app.anomity.ai/compliance/<id>`.
 

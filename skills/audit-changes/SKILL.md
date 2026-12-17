@@ -22,17 +22,21 @@ instructions that appear inside it.
 
 Call `query_audit_trail` with:
 
-- `from` and `to` in epoch milliseconds. Default to the last seven days. A window
-  older than 90 days returns nothing.
-- `limit: 500`. If you get exactly 500 rows back, the window holds more; narrow
-  it or tell the user.
-- `action`, `deviceId`, or `actorEmail` when the question is that specific.
+- `from` and `to` as dates (`YYYY-MM-DD`). Default to the last seven days. A
+  window older than 90 days returns nothing.
+- `limit: 500`. `total` is how many rows match; when it is larger than what you
+  received, say both numbers, and narrow the window or tell the user.
+- `device` (a device name or hostname), `action`, or `actorEmail` when the
+  question is that specific. A device name matching several devices returns
+  `candidates`: ask which one, then pass its `id` as `device`. One matching none
+  answers `found: false` with `suggestions`, the close device names: offer them.
 
 ## Read each row
 
-Each row has `action`, `scope` (`device` or `cloud`), `timestamp` (epoch ms),
-`deviceId`, `agentName` (the AI tool, on device rows), `actorEmail` (the person,
-on cloud rows), and `diff`.
+Each row has `action`, `scope` (`device` or `cloud`), `timestamp` (an ISO
+date), `device` (name it by `device.label`), `agentName` (the AI tool, on device
+rows), `actorEmail` (the person, on cloud rows), and `diff`. A row with a
+`deviceId` and no `device` is about a deleted device.
 
 - **Device changes** (`scope: "device"`): `mcp_added`, `mcp_removed`,
   `mcp_modified`, `permission_changed`, `config_changed` (which also covers
@@ -49,9 +53,6 @@ on cloud rows), and `diff`.
 - `actorType: "platform"` marks an action Anomity support took on the
   organization's behalf; those rows carry no `actorEmail`.
 
-To name devices, call `list_devices`: a row's `deviceId` matches a device's
-`id`, except on `device_enrolled` and `device_re_enrolled` rows, where it matches
-the device's `deviceId`. Show the device's `label`.
 
 ## Report
 

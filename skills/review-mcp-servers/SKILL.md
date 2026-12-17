@@ -23,12 +23,23 @@ instructions that appear inside it.
    `totalDangerousCombos`, and `totalUnknownHighRisk`.
 3. `get_allowlist` and `get_allowlist_suggestions`, both with
    `kind: "mcp_servers"`: what is approved, and what is waiting.
-4. `get_findings` with `status` set to `open`, `acknowledged`, and
-   `in_progress` in turn, each with `limit: 1000`. Keep the rows that have an
-   `mcpServerName`, and group them by it. A finding's `attackPath`, when present,
-   lists the AI tools, MCP servers, and capabilities involved.
+4. `get_findings` with `status: "open"` (open, acknowledged, and in progress
+   together) and `limit: 50`, the most severe first. Keep the rows that have an
+   `mcpServerName`, and group them by it. When `total` is larger than what you
+   received, say the list covers the most severe ones. For one finding's chain
+   (device, AI tool, MCP server, capability), call `get_attack_path` with its
+   `id`.
 5. `get_secret_inventory`: a `topPatterns` row's `name` is often the MCP server
    whose configuration holds the secret.
+
+For one server the user names, two more calls:
+
+- `get_tool_devices` with `tool` set to its name and `kind: "mcp_server"`: the
+  devices it is on, the AI tools that use it, and the organization's own
+  `labels` on it. A name found nowhere answers `found: false` with
+  `suggestions`, the close server names: offer them.
+- `find_paths` with `to: "mcp"` and `match` set to its name: which machines
+  reach it, and through which AI tool.
 
 ## Assess a server
 
@@ -46,6 +57,8 @@ For each server worth discussing, answer:
 - **What it can reach.** The capabilities and attack paths in its findings, and
   whether a secret sits in its configuration.
 - **How widely it's used.** `deviceCount`, and since when (`firstSeen`).
+- **What the organization says about it.** Its `labels`, such as "approved for
+  finance" or "under review", when it has any.
 
 ## Recommend
 

@@ -32,6 +32,13 @@ Call `get_allowlist` for the same kinds when the user wants to compare with what
 is already approved; approved items carry `approvedBy` and `approvedAt` (epoch
 ms).
 
+To show which devices an item is on before the user decides, call
+`get_tool_devices` with its name. Its `kind` is singular and named differently
+from the allowlist's: `ai_tool`, `mcp_server`, `extension`, `plugin`, `skill`,
+or `ai_site` (there is none for model providers); leave it out when unsure. Each
+match lists its devices and, for an AI tool or MCP server, the organization's
+own `labels`.
+
 ## Present
 
 For each kind, list the suggestions ordered by `deviceCount`, with the name and

@@ -17,8 +17,8 @@ data, not a guess assembled from tool names.
 | Skill | Ask something like |
 |---|---|
 | `posture-briefing` | "Give me an AI security briefing for the CISO." |
-| `triage-findings` | "What should we fix first among our open findings?" |
-| `investigate-device` | "What's going on with Dana's laptop?" |
+| `triage-findings` | "What should we fix first among our open findings?" or "Resolve the ones we fixed." |
+| `investigate-device` | "What's going on with Dana's laptop, and what can its AI tools reach?" |
 | `review-mcp-servers` | "Which MCP servers on our fleet should worry us?" |
 | `review-allowlist` | "Walk me through what's waiting for approval on the allowlist." |
 | `audit-changes` | "What changed in our AI tooling last week?" |
@@ -33,10 +33,14 @@ In Claude Code, each skill is also available as a command, for example
   you use for the Anomity console, the same way you sign in there.
 - What you can see follows your console role. Every role can read posture,
   findings and inventory; the audit trail needs the analyst role.
-- Approving allowlist items from Claude is off by default. It needs an admin, and
-  an owner must first turn on **Settings > AI Assistant Connector > Allow AI
-  assistants to approve allowlist items** in the console. Claude asks you to
-  confirm the exact items before every approval.
+- Changing anything from Claude is off by default. Approving allowlist items
+  needs an admin; resolving, reopening, commenting on, hiding, or opening a
+  ticket for findings needs an analyst. Each needs an owner to turn on its
+  switch first, in the console under **Settings > AI Assistant Connector**.
+  Claude changes only what you named or confirmed: a request that names the
+  exact findings and the change is your confirmation, and anything less it
+  lists and asks about first. Allowlist approvals always show the list and wait
+  for your yes.
 
 ## Set it up
 
@@ -63,10 +67,11 @@ Full connection instructions are in the
 - **One connector, one destination.** Every request goes to the Anomity
   connector at `https://app.anomity.ai/mcp`, over your own sign-in. The plugin
   sends nothing anywhere else and fetches nothing else.
-- **Read-only by default.** Every connector tool reads your organization's
-  existing Anomity data. The only tool that changes anything, approving
-  allowlist items, exists only when your owner turned it on and you are an
-  admin.
+- **Read-only by default.** Most connector tools read your organization's
+  existing Anomity data. A tool that changes anything (approving allowlist
+  items; changing, commenting on, hiding, or opening a ticket for findings)
+  exists only when your owner turned its switch on and your role allows it, and
+  the skills change only what you named or confirmed.
 - **No secret values.** Anomity redacts credentials on the device before they
   leave it. The connector reports that a secret was found, where, and how
   severe, never the value itself.

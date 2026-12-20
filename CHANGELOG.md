@@ -22,6 +22,11 @@ For the tools the connector gained since 0.1.0:
   `audit-changes` asks by device name.
 - A name that matches nothing is answered with the close names the connector
   suggests, rather than "none".
+- `investigate-device` says whose cloud key a secret on the machine is, and
+  `posture-briefing` counts the machines holding a cloud key with
+  administrator access (`find_paths` with `to: "credential"`). Both say how
+  many keys weren't checked, and skip the step on a connector that doesn't
+  offer it yet.
 
 ## 0.1.0 (2026-10-02)
 

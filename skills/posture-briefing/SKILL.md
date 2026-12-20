@@ -43,6 +43,15 @@ Call these, in parallel where you can:
    machines have an AI tool that can reach credentials (`machinesWithPath` out of
    `machinesSearched`), and through which tools. Each path is one machine's own
    chain. An empty `paths` means none was found, not that the fleet is safe.
+9. `find_paths` with `to: "credential"` and `match: "administrator"`: how many
+   machines hold a cloud key with administrator access (`machinesWithPath`),
+   whose key each is, and through which AI tool, never the key itself. Call it
+   again with `match: "not_checked"`: each distinct `secret` stop on its paths
+   is a key the cloud connector couldn't read, since one key can show on
+   several paths. When `keysWithoutOwner` is above 0, or that call found any,
+   add the two counts, say how many cloud keys weren't checked, and never call
+   the list complete. If `find_paths` refuses `credential`, leave this number
+   out.
 
 ## Write
 
@@ -56,8 +65,8 @@ Use this structure:
    important risk.
 2. **Key numbers**: a short table: devices reporting, open findings, critical
    findings, devices at risk, machines whose AI tools can reach credentials,
-   personal or external AI accounts, unknown MCP servers, plaintext secrets
-   found.
+   machines holding a cloud key with administrator access, personal or
+   external AI accounts, unknown MCP servers, plaintext secrets found.
 3. **Top risks**: three to five, most severe first. Group findings by
    `policyName`, since one policy firing on forty devices is one risk with one
    fix. For each, say what it is, how many devices it affects, why it matters,

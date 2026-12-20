@@ -54,6 +54,15 @@ For "what can AI on this machine reach", call `find_paths` with the same
 the device through an AI tool to what it reaches. An empty `paths` means none
 was found, not that the machine is safe.
 
+Always call `find_paths` with the same `device` and `to: "credential"` too,
+even before you know of a secret on the machine: each path ends at whose cloud
+key the secret is (the cloud identity it belongs to, its account, and its
+access level, such as `administrator`), never the key itself. A path whose
+level is `not_checked` is a key the cloud connector couldn't read. When
+`keysWithoutOwner` is above 0 or a path is `not_checked`, say how many cloud
+keys on the machine weren't checked, and never call the list complete. If
+`find_paths` refuses `credential`, skip this step.
+
 ## Its findings
 
 Call `get_findings` with `device` set to the same name and `status: "open"`

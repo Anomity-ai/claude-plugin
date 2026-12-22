@@ -27,9 +27,32 @@ name or hostname. It looks the machine up and answers in one of three ways:
   there are any; otherwise say no device is close among `totalDevices`. Give
   `devicesPage` as a link to the Devices page.
 
-If the user named a person rather than a machine, call `list_devices` and match
-`attributedUser.email` or `attributedUser.name` (when `attributedUser.state` is
-`attributed`) or `username`, then use that device's `label` as the name.
+If the user named a person rather than a machine, call `find_paths` with `person`
+set to their name or email and `to: "capability"`. It answers with the paths on
+that person's machines, each starting at them (`type: "person"`). Collect the
+distinct `machine` values on the paths. When `cut.paths` is true, call again
+with `limit: 100` so no machine is left out, and if it is still true, say some
+of their machines may be missing. When `machinesInScope` is larger than the
+number of distinct machines on the paths, the person has machines with no such
+path (no MCP server, for one): count them too, and find them with
+`list_devices` as below. One machine: use its `machine.label` as
+`device` in every call below, never `deviceId`. Several machines: list them and
+ask which one, as with `candidates`.
+
+- **Several people**: `candidates` (at most 10), with `candidatesTotal`
+  counting every match. List them and ask which one, then call again with the
+  chosen candidate's `id` as `person`. When `candidatesTotal` is larger than the
+  list, say how many matched and ask for a fuller name or an email.
+- **Nobody**: `found: false`. Offer the `suggestions` (close names).
+- **On no machine**: `seenOnlyIn` names where Anomity saw the person. Say they
+  are on no machine Anomity sees, never that they reach nothing.
+
+If the answer has no `person`, `candidates` or `found`, the server doesn't take
+`person` yet: ignore its paths. Then, or when the answer is `found: false` with
+no `suggestions` (`person` needs the analyst role), or when the person has no
+paths, call `list_devices` and match `attributedUser.email` or
+`attributedUser.name` (when `attributedUser.state` is `attributed`) or
+`username`, then use that device's `label` as the name.
 
 ## What is on it
 
@@ -53,6 +76,13 @@ For "what can AI on this machine reach", call `find_paths` with the same
 `shell`), `secret`, or `finding`. Each path is this machine's own chain, from
 the device through an AI tool to what it reaches. An empty `paths` means none
 was found, not that the machine is safe.
+
+From the analyst role up, each path starts at the person who uses the machine
+(`type: "person"`): name them. The machine's other accounts are in
+`data.others`; mention an outside one, as a fact, not a judgement. A "Shared
+machine" or "No company account" stop names nobody on purpose: say that, never
+guess a person. When `machinesWithoutPerson` is above 0, say nobody was seen
+on the machine.
 
 Always call `find_paths` with the same `device` and `to: "credential"` too,
 even before you know of a secret on the machine: each path ends at whose cloud

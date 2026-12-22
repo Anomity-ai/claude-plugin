@@ -39,7 +39,10 @@ For one server the user names, two more calls:
   `labels` on it. A name found nowhere answers `found: false` with
   `suggestions`, the close server names: offer them.
 - `find_paths` with `to: "mcp"` and `match` set to its name: which machines
-  reach it, and through which AI tool.
+  reach it, and through which AI tool. From the analyst role up, each path
+  starts at the person who uses the machine (`type: "person"`): name them. A
+  "Shared machine" or "No company account" stop names nobody on purpose: say
+  that, never guess a person.
 
 ## Assess a server
 

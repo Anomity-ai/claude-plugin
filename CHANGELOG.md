@@ -27,6 +27,12 @@ For the tools the connector gained since 0.1.0:
   administrator access (`find_paths` with `to: "credential"`). Both say how
   many keys weren't checked, and skip the step on a connector that doesn't
   offer it yet.
+- `investigate-device` starts from a person when the user names one
+  (`find_paths` with `person`) instead of listing every device, and falls back
+  to the device list on a connector that doesn't take `person` yet.
+  `investigate-device`, `posture-briefing` and `review-mcp-servers` name the
+  person who uses each machine on a path, and never guess one on a shared
+  machine or one with no company account.
 
 ## 0.1.0 (2026-10-02)
 

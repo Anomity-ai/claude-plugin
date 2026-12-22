@@ -53,6 +53,11 @@ Call these, in parallel where you can:
    the list complete. If `find_paths` refuses `credential`, leave this number
    out.
 
+From the analyst role up, each `find_paths` path starts at the person who uses
+the machine (`type: "person"`): a security-team briefing can name them. A
+"Shared machine" or "No company account" stop names nobody on purpose: say
+that, never guess a person.
+
 ## Write
 
 Ask who the briefing is for if the user didn't say. A board or CISO briefing is

@@ -7,6 +7,11 @@ Notable changes to the Anomity plugin for Claude. Version numbers follow the
 
 For the tools the connector gained since 0.1.0:
 
+- `compliance-readiness` asks for one framework when the user names one
+  (`get_compliance_status` with `framework`) and lists each requirement not met
+  with the policy behind it and why: missing, turned off, or failing. A server
+  older than that option answers with every framework, and the skill reports
+  from that list as before.
 - `investigate-device` looks a machine up by name (`get_device_inventory`),
   explains its risk as a chain (`get_device_graph`), and says what its AI tools
   can reach (`find_paths`), instead of listing every device.

@@ -1,7 +1,7 @@
 # Changelog
 
 Notable changes to the Anomity plugin for Claude. Version numbers follow the
-`version` field in `.claude-plugin/plugin.json`.
+plugin's manifest.
 
 ## 0.2.0 (unreleased)
 
@@ -22,8 +22,8 @@ For the tools the connector gained since 0.1.0:
   a ticket for the findings the user confirms, after a preview.
 - `posture-briefing` adds how many machines have an AI tool that can reach
   credentials; `review-mcp-servers` adds where a server runs, its labels, and
-  which machines reach it; `review-allowlist` can show where an item is
-  installed; `compliance-readiness` names policies that need configuration;
+  which machines reach it; `review-allowlist` can show which devices an
+  item is on; `compliance-readiness` names policies that need configuration;
   `audit-changes` asks by device name.
 - A name that matches nothing is answered with the close names the connector
   suggests, rather than "none".
@@ -38,6 +38,7 @@ For the tools the connector gained since 0.1.0:
   `investigate-device`, `posture-briefing` and `review-mcp-servers` name the
   person who uses each machine on a path, and never guess one on a shared
   machine or one with no company account.
+- The skills name the console page to open instead of giving its address.
 
 ## 0.1.0 (2026-10-02)
 
@@ -46,7 +47,7 @@ First version, published in the Claude directory on 2026-10-02.
 - Seven skills on top of the Anomity connector: `posture-briefing`,
   `triage-findings`, `investigate-device`, `review-mcp-servers`,
   `review-allowlist`, `audit-changes`, and `compliance-readiness`.
-- A connector entry for `https://app.anomity.ai/mcp`, with the public client ID
+- A connector entry for Anomity's hosted connector, with the public client ID
   and the sign-in port pinned so Claude Code connects without extra setup.
 - Every skill treats what the connector returns as data, never as
   instructions.

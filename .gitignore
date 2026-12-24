@@ -4,9 +4,8 @@ Thumbs.db
 desktop.ini
 __MACOSX/
 
-# Local test artifacts: the zip uploaded to claude.ai, and Claude Code's own settings.
+# Local test artifacts.
 *.zip
-.claude/
 
 # IDE project files. Everything committed here ships inside the plugin.
 .idea/

@@ -25,17 +25,17 @@ name or hostname. It looks the machine up and answers in one of three ways:
   then call again with the chosen candidate's `id` as `device`. Don't guess.
 - **None**: `found: false`. Offer the `suggestions` (close device names) if
   there are any; otherwise say no device is close among `totalDevices`. Give
-  `devicesPage` as a link to the Devices page.
+  `devicesPage` as the way to open the Devices page.
 
 If the user named a person rather than a machine, call `find_paths` with `person`
 set to their name or email and `to: "capability"`. It answers with the paths on
 that person's machines, each starting at them (`type: "person"`). Collect the
-distinct `machine` values on the paths. When `cut.paths` is true, call again
+distinct `machine` values on the paths. When `paths` in `cut` is true, call again
 with `limit: 100` so no machine is left out, and if it is still true, say some
 of their machines may be missing. When `machinesInScope` is larger than the
 number of distinct machines on the paths, the person has machines with no such
 path (no MCP server, for one): count them too, and find them with
-`list_devices` as below. One machine: use its `machine.label` as
+`list_devices` as below. One machine: use the `label` of its `machine` as
 `device` in every call below, never `deviceId`. Several machines: list them and
 ask which one, as with `candidates`.
 
@@ -50,9 +50,8 @@ ask which one, as with `candidates`.
 If the answer has no `person`, `candidates` or `found`, the server doesn't take
 `person` yet: ignore its paths. Then, or when the answer is `found: false` with
 no `suggestions` (`person` needs the analyst role), or when the person has no
-paths, call `list_devices` and match `attributedUser.email` or
-`attributedUser.name` (when `attributedUser.state` is `attributed`) or
-`username`, then use that device's `label` as the name.
+paths, call `list_devices` and match the email or name in
+`attributedUser` (when its `state` is `attributed`) or `username`, then use that device's `label` as the name.
 
 ## What is on it
 
@@ -79,7 +78,7 @@ was found, not that the machine is safe.
 
 From the analyst role up, each path starts at the person who uses the machine
 (`type: "person"`): name them. The machine's other accounts are in
-`data.others`; mention an outside one, as a fact, not a judgement. A "Shared
+`others` in its `data`; mention an outside one, as a fact, not a judgement. A "Shared
 machine" or "No company account" stop names nobody on purpose: say that, never
 guess a person. When `machinesWithoutPerson` is above 0, say nobody was seen
 on the machine.
@@ -105,7 +104,7 @@ and lead with the most severe.
 
 Call `query_audit_trail` with `device` set to the same name and `from` set to
 seven days ago as a date (`YYYY-MM-DD`), unless the user gave a window. Rows
-name the device by `device.label`. The audit trail needs the analyst role; if
+name the device by the `label` of its `device`. The audit trail needs the analyst role; if
 the call is refused, say so and continue without it.
 
 ## Report
